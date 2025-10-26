@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI + Blockchain Genetic Health Twin - Upload</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <a href="dashboard.html" class="logo">🧬 HealthTwin</a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="upload.html">Upload</a></li>
+                <li><a href="analytics.html">Analytics</a></li>
+                <li><a href="blockchain.html">Blockchain</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+            <div class="user-info">
+                <span id="userName">Welcome, User</span>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>Upload Health Data</h2>
+            <p>Upload your medical images, genetic data, or health reports for AI analysis. Supported formats: JPEG, PNG, CSV, JSON.</p>
+        </div>
+
+        <!-- File Upload Area -->
+        <div class="card">
+            <h3>Select File</h3>
+            <div class="upload-area" id="uploadArea">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📁</div>
+                <h4>Drag & Drop your file here</h4>
+                <p>or</p>
+                <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.csv,.json" style="display: none;">
+                <button type="button" class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                    Choose File
+                </button>
+                <p style="margin-top: 1rem; color: #666; font-size: 0.9rem;">
+                    Maximum file size: 10MB
+                </p>
+            </div>
+        </div>
+
+        <!-- File Preview -->
+        <div class="card" id="filePreviewCard" style="display: none;">
+            <h3>File Preview</h3>
+            <div id="filePreview">
+                <!-- File preview content will be inserted here -->
+            </div>
+            <div style="margin-top: 1rem;">
+                <button type="button" class="btn btn-primary" id="uploadBtn" onclick="uploadFile()">
+                    Upload File
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="clearFile()">
+                    Clear
+                </button>
+            </div>
+        </div>
+
+        <!-- Upload History -->
+        <div class="card">
+            <h3>Upload History</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>File Name</th>
+                            <th>Type</th>
+                            <th>Size</th>
+                            <th>Upload Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="uploadHistoryTable">
+                        <tr>
+                            <td colspan="6" style="text-align: center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Analysis Results -->
+        <div class="card" id="analysisResults" style="display: none;">
+            <h3>Analysis Results</h3>
+            <div id="analysisContent">
+                <!-- Analysis results will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/main.js"></script>
+    <script>
+        let selectedFile = null;
+
+        async function initPage() {
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('userName').textContent = `Welcome, ${currentUser.name}`;
+            await loadUploadHistory();
+            setupFileUpload();
+        }
+
+        function setupFileUpload() {
+            const fileInput = document.getElementById('fileInput');
+            const uploadArea = document.getElementById('uploadArea');
+
+            // File input change handler
+            fileInput.addEventListener('change', (e) => {
+                handleFileUpload(e.target, showFilePreview);
+            });
+
+            // Drag and drop setup
+            setupDragAndDrop(uploadArea, showFilePreview);
+        }
+
+        function showFilePreview(file) {
+            selectedFile = file;
+            
+            const previewCard = document.getElementById('filePreviewCard');
+            const preview = document.getElementById('filePreview');
+            
+            // Create file preview
+            const fileSize = (file.size / 1024 / 1024).toFixed(2);
+            const fileType = file.type;
+            
+            preview.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="font-size: 2rem;">
+                        ${getFileIcon(fileType)}
+                    </div>
+                    <div>
+                        <h4>${file.name}</h4>
+                        <p><strong>Type:</strong> ${fileType}</p>
+                        <p><strong>Size:</strong> ${fileSize} MB</p>
+                        <p><strong>Last Modified:</strong> ${new Date(file.lastModified).toLocaleDateString()}</p>
+                    </div>
+                </div>
+            `;
+            
+            previewCard.style.display = 'block';
+        }
+
+        function getFileIcon(fileType) {
+            if (fileType.startsWith('image/')) return '🖼️';
+            if (fileType === 'text/csv') return '📊';
+            if (fileType === 'application/json') return '📄';
+            return '📁';
+        }
+
+        function clearFile() {
+            selectedFile = null;
+            document.getElementById('fileInput').value = '';
+            document.getElementById('filePreviewCard').style.display = 'none';
+            document.getElementById('analysisResults').style.display = 'none';
+        }
+
+        async function uploadFile() {
+            if (!selectedFile) {
+                showAlert('Please select a file first', 'error');
+                return;
+            }
+
+            const uploadBtn = document.getElementById('uploadBtn');
+            const originalText = uploadBtn.innerHTML;
+            
+            try {
+                showLoading(uploadBtn);
+                
+                const result = await uploadFile(selectedFile, currentUser.id);
+                showAlert('File uploaded successfully!', 'success');
+                
+                // Clear the file selection
+                clearFile();
+                
+                // Reload upload history
+                await loadUploadHistory();
+                
+                // Automatically start analysis
+                await analyzeUploadedFile(result.upload.id);
+                
+            } catch (error) {
+                console.error('Upload failed:', error);
+                showAlert('Upload failed: ' + error.message, 'error');
+            } finally {
+                hideLoading(uploadBtn, originalText);
+            }
+        }
+
+        async function analyzeUploadedFile(uploadId) {
+            try {
+                showAlert('Starting AI analysis...', 'info');
+                
+                const result = await analyzeFile(currentUser.id, uploadId);
+                
+                // Show analysis results
+                showAnalysisResults(result.prediction);
+                
+                showAlert('AI analysis completed!', 'success');
+                
+                // Reload upload history to show updated status
+                await loadUploadHistory();
+                
+            } catch (error) {
+                console.error('Analysis failed:', error);
+                showAlert('Analysis failed: ' + error.message, 'error');
+            }
+        }
+
+        function showAnalysisResults(prediction) {
+            const resultsCard = document.getElementById('analysisResults');
+            const content = document.getElementById('analysisContent');
+            
+            content.innerHTML = `
+                <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px;">
+                    <h4>AI Prediction Result</h4>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                        <div>
+                            <strong>Prediction:</strong><br>
+                            <span style="font-size: 1.2rem; color: #667eea;">${prediction.prediction}</span>
+                        </div>
+                        <div>
+                            <strong>Confidence:</strong><br>
+                            <span style="font-size: 1.2rem; color: #28a745;">${Math.round(prediction.confidence * 100)}%</span>
+                        </div>
+                        <div>
+                            <strong>Model Version:</strong><br>
+                            <span style="font-size: 1.2rem;">${prediction.modelVersion}</span>
+                        </div>
+                        <div>
+                            <strong>Analysis Date:</strong><br>
+                            <span style="font-size: 1.2rem;">${new Date(prediction.predictionDate).toLocaleDateString()}</span>
+                        </div>
+                    </div>
+                    <div style="margin-top: 1rem;">
+                        <button class="btn btn-success" onclick="storeOnBlockchain(${prediction.id})">
+                            Store on Blockchain
+                        </button>
+                        <button class="btn btn-secondary" onclick="viewDetailedResults(${prediction.id})">
+                            View Details
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            resultsCard.style.display = 'block';
+        }
+
+        async function storeOnBlockchain(predictionId) {
+            try {
+                showAlert('Storing on blockchain...', 'info');
+                
+                // Generate a mock file hash for demo purposes
+                const fileHash = '0x' + Math.random().toString(16).substr(2, 64);
+                const aiResult = 'AI Prediction Result';
+                
+                const result = await storeOnBlockchain(currentUser.id, null, predictionId, fileHash, aiResult);
+                
+                showAlert('Successfully stored on blockchain!', 'success');
+                
+            } catch (error) {
+                console.error('Blockchain storage failed:', error);
+                showAlert('Blockchain storage failed: ' + error.message, 'error');
+            }
+        }
+
+        async function loadUploadHistory() {
+            try {
+                const uploads = await getUserUploads(currentUser.id);
+                const tableBody = document.getElementById('uploadHistoryTable');
+                
+                if (uploads.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No uploads yet</td></tr>';
+                    return;
+                }
+                
+                tableBody.innerHTML = uploads.map(upload => `
+                    <tr>
+                        <td>${upload.fileName}</td>
+                        <td>${upload.fileType}</td>
+                        <td>${(upload.fileSize / 1024 / 1024).toFixed(2)} MB</td>
+                        <td>${new Date(upload.uploadDate).toLocaleDateString()}</td>
+                        <td><span class="status-badge ${getStatusClass(upload.status)}">${upload.status}</span></td>
+                        <td>
+                            <button class="btn btn-primary" onclick="analyzeFile(${currentUser.id}, ${upload.id})" ${upload.status !== 'uploaded' ? 'disabled' : ''}>
+                                Analyze
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Failed to load upload history:', error);
+                showAlert('Failed to load upload history', 'error');
+            }
+        }
+
+        function getStatusClass(status) {
+            switch (status) {
+                case 'uploaded': return 'status-pending';
+                case 'processing': return 'status-pending';
+                case 'completed': return 'status-confirmed';
+                case 'failed': return 'status-failed';
+                default: return 'status-pending';
+            }
+        }
+
+        async function viewDetailedResults(predictionId) {
+            // This would open a modal or navigate to a detailed view
+            showAlert('Detailed results view coming soon!', 'info');
+        }
+    </script>
+</body>
+</html>

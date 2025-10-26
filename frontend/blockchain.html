@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI + Blockchain Genetic Health Twin - Blockchain</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <a href="dashboard.html" class="logo">🧬 HealthTwin</a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="upload.html">Upload</a></li>
+                <li><a href="analytics.html">Analytics</a></li>
+                <li><a href="blockchain.html">Blockchain</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+            <div class="user-info">
+                <span id="userName">Welcome, User</span>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>Blockchain Verification</h2>
+            <p>View and verify your health records stored on the blockchain. All predictions are cryptographically secured and immutable.</p>
+        </div>
+
+        <!-- Blockchain Connection Status -->
+        <div class="card">
+            <h3>Blockchain Connection</h3>
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                <div id="connectionStatus" class="status-badge status-pending">Disconnected</div>
+                <button class="btn btn-primary" onclick="connectToBlockchain()">
+                    Connect to MetaMask
+                </button>
+            </div>
+            <p style="color: #666; font-size: 0.9rem;">
+                Connect your MetaMask wallet to interact with the blockchain and verify transactions.
+            </p>
+        </div>
+
+        <!-- Blockchain Statistics -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <h3 id="totalRecords">0</h3>
+                <p>Total Records</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="confirmedRecords">0</h3>
+                <p>Confirmed</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="pendingRecords">0</h3>
+                <p>Pending</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="totalGasUsed">0</h3>
+                <p>Gas Used</p>
+            </div>
+        </div>
+
+        <!-- Transaction Verification -->
+        <div class="card">
+            <h3>Verify Transaction</h3>
+            <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                <input type="text" id="txHashInput" placeholder="Enter transaction hash (0x...)" style="flex: 1;">
+                <button class="btn btn-primary" onclick="verifyTransaction()">
+                    Verify
+                </button>
+            </div>
+            <div id="verificationResult" style="display: none;">
+                <!-- Verification result will be shown here -->
+            </div>
+        </div>
+
+        <!-- Blockchain Records Table -->
+        <div class="card">
+            <h3>Blockchain Records</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Transaction Hash</th>
+                            <th>Block Number</th>
+                            <th>Gas Used</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="blockchainRecordsTable">
+                        <tr>
+                            <td colspan="6" style="text-align: center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Smart Contract Information -->
+        <div class="card">
+            <h3>Smart Contract Information</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+                <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                    <h4>Contract Address</h4>
+                    <p style="font-family: monospace; font-size: 0.9rem;">0x1234...5678</p>
+                </div>
+                <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                    <h4>Network</h4>
+                    <p>Ethereum Sepolia Testnet</p>
+                </div>
+                <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                    <h4>Contract Version</h4>
+                    <p>HealthTwin v1.0</p>
+                </div>
+                <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+                    <h4>Total Records</h4>
+                    <p id="contractTotalRecords">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Store New Record -->
+        <div class="card">
+            <h3>Store New Record</h3>
+            <p>Store a new health prediction on the blockchain for permanent verification.</p>
+            <div style="margin-top: 1rem;">
+                <button class="btn btn-success" onclick="storeLatestPrediction()">
+                    Store Latest Prediction
+                </button>
+                <button class="btn btn-secondary" onclick="refreshBlockchainData()">
+                    Refresh Data
+                </button>
+            </div>
+        </div>
+
+        <!-- Blockchain Explorer Links -->
+        <div class="card">
+            <h3>Blockchain Explorer</h3>
+            <p>View your transactions on the blockchain explorer:</p>
+            <div style="margin-top: 1rem;">
+                <a href="https://sepolia.etherscan.io/" target="_blank" class="btn btn-primary">
+                    View on Etherscan
+                </a>
+                <a href="https://sepolia.etherscan.io/address/0x1234567890123456789012345678901234567890" target="_blank" class="btn btn-secondary">
+                    View Contract
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/main.js"></script>
+    <script>
+        let blockchainRecords = [];
+        let connectedWallet = null;
+
+        async function initPage() {
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('userName').textContent = `Welcome, ${currentUser.name}`;
+            await loadBlockchainData();
+        }
+
+        async function loadBlockchainData() {
+            try {
+                blockchainRecords = await getUserBlockchainRecords(currentUser.id);
+                
+                // Update statistics
+                updateBlockchainStatistics(blockchainRecords);
+                
+                // Populate records table
+                populateBlockchainRecordsTable(blockchainRecords);
+                
+            } catch (error) {
+                console.error('Failed to load blockchain data:', error);
+                showAlert('Failed to load blockchain data', 'error');
+            }
+        }
+
+        function updateBlockchainStatistics(records) {
+            document.getElementById('totalRecords').textContent = records.length;
+            document.getElementById('contractTotalRecords').textContent = records.length;
+            
+            const confirmed = records.filter(r => r.status === 'confirmed').length;
+            const pending = records.filter(r => r.status === 'pending').length;
+            
+            document.getElementById('confirmedRecords').textContent = confirmed;
+            document.getElementById('pendingRecords').textContent = pending;
+            
+            const totalGas = records.reduce((sum, r) => sum + (r.gasUsed || 0), 0);
+            document.getElementById('totalGasUsed').textContent = totalGas.toLocaleString();
+        }
+
+        function populateBlockchainRecordsTable(records) {
+            const tableBody = document.getElementById('blockchainRecordsTable');
+            
+            if (records.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No blockchain records found</td></tr>';
+                return;
+            }
+            
+            // Sort by timestamp (most recent first)
+            const sortedRecords = records.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            tableBody.innerHTML = sortedRecords.map(record => `
+                <tr>
+                    <td style="font-family: monospace; font-size: 0.9rem;">
+                        <a href="https://sepolia.etherscan.io/tx/${record.txHash}" target="_blank" style="color: #667eea;">
+                            ${record.txHash.substring(0, 10)}...${record.txHash.substring(record.txHash.length - 8)}
+                        </a>
+                    </td>
+                    <td>${record.blockNumber || '-'}</td>
+                    <td>${record.gasUsed ? record.gasUsed.toLocaleString() : '-'}</td>
+                    <td><span class="status-badge ${getBlockchainStatusClass(record.status)}">${record.status}</span></td>
+                    <td>${new Date(record.timestamp).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="verifyTransactionHash('${record.txHash}')">
+                            Verify
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getBlockchainStatusClass(status) {
+            switch (status) {
+                case 'confirmed': return 'status-confirmed';
+                case 'pending': return 'status-pending';
+                case 'failed': return 'status-failed';
+                default: return 'status-pending';
+            }
+        }
+
+        async function connectToBlockchain() {
+            try {
+                connectedWallet = await connectMetaMask();
+                
+                if (connectedWallet) {
+                    document.getElementById('connectionStatus').textContent = 'Connected';
+                    document.getElementById('connectionStatus').className = 'status-badge status-confirmed';
+                    showAlert('Successfully connected to MetaMask!', 'success');
+                } else {
+                    throw new Error('Failed to connect to MetaMask');
+                }
+                
+            } catch (error) {
+                console.error('Blockchain connection failed:', error);
+                showAlert('Failed to connect to blockchain', 'error');
+            }
+        }
+
+        async function verifyTransaction() {
+            const txHash = document.getElementById('txHashInput').value.trim();
+            
+            if (!txHash) {
+                showAlert('Please enter a transaction hash', 'error');
+                return;
+            }
+            
+            if (!txHash.startsWith('0x')) {
+                showAlert('Transaction hash must start with 0x', 'error');
+                return;
+            }
+            
+            try {
+                const result = await verifyTransaction(txHash);
+                showVerificationResult(result);
+                
+            } catch (error) {
+                console.error('Verification failed:', error);
+                showAlert('Verification failed: ' + error.message, 'error');
+            }
+        }
+
+        async function verifyTransactionHash(txHash) {
+            try {
+                const result = await verifyTransaction(txHash);
+                showVerificationResult(result);
+                
+            } catch (error) {
+                console.error('Verification failed:', error);
+                showAlert('Verification failed: ' + error.message, 'error');
+            }
+        }
+
+        function showVerificationResult(result) {
+            const resultDiv = document.getElementById('verificationResult');
+            
+            if (result.verified) {
+                resultDiv.innerHTML = `
+                    <div class="alert alert-success">
+                        <h4>✅ Transaction Verified</h4>
+                        <p><strong>Transaction Hash:</strong> ${result.record.txHash}</p>
+                        <p><strong>Block Number:</strong> ${result.record.blockNumber}</p>
+                        <p><strong>Status:</strong> ${result.record.status}</p>
+                        <p><strong>Timestamp:</strong> ${new Date(result.record.timestamp).toLocaleString()}</p>
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = `
+                    <div class="alert alert-error">
+                        <h4>❌ Transaction Not Found</h4>
+                        <p>This transaction hash was not found in our records.</p>
+                    </div>
+                `;
+            }
+            
+            resultDiv.style.display = 'block';
+        }
+
+        async function storeLatestPrediction() {
+            try {
+                if (!connectedWallet) {
+                    showAlert('Please connect to MetaMask first', 'error');
+                    return;
+                }
+                
+                // Get latest prediction
+                const predictions = await getUserPredictions(currentUser.id);
+                if (predictions.length === 0) {
+                    showAlert('No predictions available to store', 'info');
+                    return;
+                }
+                
+                const latestPrediction = predictions[0];
+                
+                showAlert('Storing prediction on blockchain...', 'info');
+                
+                // Generate mock file hash
+                const fileHash = '0x' + Math.random().toString(16).substr(2, 64);
+                const aiResult = latestPrediction.prediction;
+                
+                const result = await storeOnBlockchain(
+                    currentUser.id,
+                    latestPrediction.fileId,
+                    latestPrediction.id,
+                    fileHash,
+                    aiResult
+                );
+                
+                showAlert('Successfully stored on blockchain!', 'success');
+                
+                // Refresh blockchain data
+                await loadBlockchainData();
+                
+            } catch (error) {
+                console.error('Blockchain storage failed:', error);
+                showAlert('Failed to store on blockchain: ' + error.message, 'error');
+            }
+        }
+
+        async function refreshBlockchainData() {
+            try {
+                showAlert('Refreshing blockchain data...', 'info');
+                await loadBlockchainData();
+                showAlert('Blockchain data refreshed!', 'success');
+            } catch (error) {
+                console.error('Refresh failed:', error);
+                showAlert('Failed to refresh blockchain data', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

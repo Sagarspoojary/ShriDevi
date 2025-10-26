@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI + Blockchain Genetic Health Twin - Dashboard</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <a href="dashboard.html" class="logo">🧬 HealthTwin</a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="upload.html">Upload</a></li>
+                <li><a href="analytics.html">Analytics</a></li>
+                <li><a href="blockchain.html">Blockchain</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+            <div class="user-info">
+                <span id="userName">Welcome, User</span>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>Dashboard Overview</h2>
+            <p>Welcome to your personalized health analytics dashboard. Here you can view your recent uploads, AI predictions, and blockchain verifications.</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="dashboard-grid">
+            <div class="stat-card">
+                <h3 id="totalUploads">0</h3>
+                <p>Total Uploads</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="totalPredictions">0</h3>
+                <p>AI Predictions</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="blockchainRecords">0</h3>
+                <p>Blockchain Records</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="avgConfidence">0%</h3>
+                <p>Avg Confidence</p>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="card">
+            <h2>Recent Activity</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>File</th>
+                            <th>Prediction</th>
+                            <th>Confidence</th>
+                            <th>Blockchain</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentActivityTable">
+                        <tr>
+                            <td colspan="5" style="text-align: center;">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <h2>Quick Actions</h2>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <a href="upload.html" class="btn btn-primary">Upload New File</a>
+                <a href="analytics.html" class="btn btn-secondary">View Analytics</a>
+                <a href="blockchain.html" class="btn btn-success">Blockchain Records</a>
+                <button onclick="runAIPrediction()" class="btn btn-primary">Run AI Analysis</button>
+            </div>
+        </div>
+
+        <!-- Recent Predictions -->
+        <div class="card">
+            <h2>Recent Predictions</h2>
+            <div id="recentPredictions">
+                <p>Loading recent predictions...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/main.js"></script>
+    <script>
+        async function initPage() {
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('userName').textContent = `Welcome, ${currentUser.name}`;
+            await loadDashboardData();
+        }
+
+        async function loadDashboardData() {
+            try {
+                // Load user uploads
+                const uploads = await getUserUploads(currentUser.id);
+                document.getElementById('totalUploads').textContent = uploads.length;
+
+                // Load user predictions
+                const predictions = await getUserPredictions(currentUser.id);
+                document.getElementById('totalPredictions').textContent = predictions.length;
+
+                // Calculate average confidence
+                if (predictions.length > 0) {
+                    const avgConfidence = predictions.reduce((sum, p) => sum + p.confidence, 0) / predictions.length;
+                    document.getElementById('avgConfidence').textContent = `${Math.round(avgConfidence * 100)}%`;
+                }
+
+                // Load blockchain records
+                const blockchainRecords = await getUserBlockchainRecords(currentUser.id);
+                document.getElementById('blockchainRecords').textContent = blockchainRecords.length;
+
+                // Populate recent activity table
+                populateRecentActivityTable(uploads, predictions, blockchainRecords);
+
+                // Populate recent predictions
+                populateRecentPredictions(predictions);
+
+            } catch (error) {
+                console.error('Failed to load dashboard data:', error);
+                showAlert('Failed to load dashboard data', 'error');
+            }
+        }
+
+        function populateRecentActivityTable(uploads, predictions, blockchainRecords) {
+            const tableBody = document.getElementById('recentActivityTable');
+            
+            if (uploads.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No recent activity</td></tr>';
+                return;
+            }
+
+            // Create a combined activity list
+            const activities = [];
+            
+            uploads.forEach(upload => {
+                activities.push({
+                    date: upload.uploadDate,
+                    file: upload.fileName,
+                    prediction: 'Pending',
+                    confidence: '-',
+                    blockchain: 'No',
+                    type: 'upload'
+                });
+            });
+
+            predictions.forEach(prediction => {
+                const upload = uploads.find(u => u.id === prediction.fileId);
+                if (upload) {
+                    activities.push({
+                        date: prediction.predictionDate,
+                        file: upload.fileName,
+                        prediction: prediction.prediction,
+                        confidence: `${Math.round(prediction.confidence * 100)}%`,
+                        blockchain: blockchainRecords.find(r => r.predictionId === prediction.id) ? 'Yes' : 'No',
+                        type: 'prediction'
+                    });
+                }
+            });
+
+            // Sort by date (most recent first)
+            activities.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            // Display top 10 activities
+            tableBody.innerHTML = activities.slice(0, 10).map(activity => `
+                <tr>
+                    <td>${new Date(activity.date).toLocaleDateString()}</td>
+                    <td>${activity.file}</td>
+                    <td>${activity.prediction}</td>
+                    <td>${activity.confidence}</td>
+                    <td><span class="status-badge ${activity.blockchain === 'Yes' ? 'status-confirmed' : 'status-pending'}">${activity.blockchain}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function populateRecentPredictions(predictions) {
+            const container = document.getElementById('recentPredictions');
+            
+            if (predictions.length === 0) {
+                container.innerHTML = '<p>No predictions available. Upload a file to get started!</p>';
+                return;
+            }
+
+            const recentPredictions = predictions.slice(0, 5);
+            container.innerHTML = recentPredictions.map(prediction => `
+                <div style="background: #f8f9fa; padding: 1rem; margin-bottom: 1rem; border-radius: 8px;">
+                    <h4>${prediction.prediction}</h4>
+                    <p><strong>Confidence:</strong> ${Math.round(prediction.confidence * 100)}%</p>
+                    <p><strong>Date:</strong> ${new Date(prediction.predictionDate).toLocaleDateString()}</p>
+                    <p><strong>Model:</strong> ${prediction.modelVersion}</p>
+                </div>
+            `).join('');
+        }
+
+        async function runAIPrediction() {
+            try {
+                const uploads = await getUserUploads(currentUser.id);
+                const pendingUploads = uploads.filter(u => u.status === 'uploaded');
+                
+                if (pendingUploads.length === 0) {
+                    showAlert('No pending uploads to analyze', 'info');
+                    return;
+                }
+
+                const latestUpload = pendingUploads[0];
+                showAlert('Starting AI analysis...', 'info');
+                
+                const result = await analyzeFile(currentUser.id, latestUpload.id);
+                showAlert('AI analysis completed!', 'success');
+                
+                // Refresh dashboard data
+                await loadDashboardData();
+                
+            } catch (error) {
+                console.error('AI prediction failed:', error);
+                showAlert('AI prediction failed', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

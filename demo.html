@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI + Blockchain Genetic Health Twin - Demo</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <a href="#" class="logo">🧬 HealthTwin</a>
+            <ul class="nav-links">
+                <li><a href="#dashboard">Dashboard</a></li>
+                <li><a href="#upload">Upload</a></li>
+                <li><a href="#analytics">Analytics</a></li>
+                <li><a href="#blockchain">Blockchain</a></li>
+            </ul>
+            <div class="user-info">
+                <span>Demo Mode</span>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- Welcome Section -->
+        <div class="card">
+            <h2>🧬 AI + Blockchain Genetic Health Twin</h2>
+            <p>Welcome to the demo version! This is a fully functional frontend demonstration of the health data management system.</p>
+            <div class="alert alert-info">
+                <strong>Demo Mode:</strong> This version runs entirely in your browser with mock data. No backend setup required!
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="card">
+            <h2>📊 Dashboard Overview</h2>
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <h3>12</h3>
+                    <p>Total Uploads</p>
+                </div>
+                <div class="stat-card">
+                    <h3>8</h3>
+                    <p>AI Predictions</p>
+                </div>
+                <div class="stat-card">
+                    <h3>6</h3>
+                    <p>Blockchain Records</p>
+                </div>
+                <div class="stat-card">
+                    <h3>87%</h3>
+                    <p>Avg Confidence</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Section -->
+        <div id="upload" class="card">
+            <h2>📁 File Upload Demo</h2>
+            <div class="upload-area" onclick="document.getElementById('demoFileInput').click()">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">📁</div>
+                <h4>Click to Upload Demo File</h4>
+                <p>Supported: JPEG, PNG, CSV, JSON</p>
+                <input type="file" id="demoFileInput" accept=".jpg,.jpeg,.png,.csv,.json" style="display: none;">
+            </div>
+            
+            <div id="demoResults" style="display: none; margin-top: 2rem;">
+                <div class="alert alert-success">
+                    <h4>✅ AI Analysis Complete!</h4>
+                    <p><strong>Prediction:</strong> <span id="demoPrediction">Normal</span></p>
+                    <p><strong>Confidence:</strong> <span id="demoConfidence">87%</span></p>
+                    <p><strong>Model Version:</strong> 1.0</p>
+                </div>
+                <button class="btn btn-success" onclick="storeOnBlockchainDemo()">Store on Blockchain</button>
+            </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div id="analytics" class="card">
+            <h2>📈 Health Analytics</h2>
+            <div class="chart-container">
+                <canvas id="healthChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <canvas id="distributionChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Blockchain Section -->
+        <div id="blockchain" class="card">
+            <h2>⛓️ Blockchain Verification</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Transaction Hash</th>
+                            <th>Block Number</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-family: monospace;">0x1234...5678</td>
+                            <td>12345</td>
+                            <td><span class="status-badge status-confirmed">Confirmed</span></td>
+                            <td>2024-01-15</td>
+                        </tr>
+                        <tr>
+                            <td style="font-family: monospace;">0xabcd...efgh</td>
+                            <td>12346</td>
+                            <td><span class="status-badge status-confirmed">Confirmed</span></td>
+                            <td>2024-01-20</td>
+                        </tr>
+                        <tr>
+                            <td style="font-family: monospace;">0x9876...5432</td>
+                            <td>12347</td>
+                            <td><span class="status-badge status-pending">Pending</span></td>
+                            <td>2024-02-01</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="card">
+            <h2>🚀 Features Demo</h2>
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <h3>🤖 AI Predictions</h3>
+                    <p>Upload health data and get AI-powered predictions with confidence scores</p>
+                </div>
+                <div class="stat-card">
+                    <h3>⛓️ Blockchain Security</h3>
+                    <p>Secure verification of your health records using blockchain technology</p>
+                </div>
+                <div class="stat-card">
+                    <h3>📊 Analytics Dashboard</h3>
+                    <p>Visualize your health trends and prediction history with interactive charts</p>
+                </div>
+                <div class="stat-card">
+                    <h3>🔒 Privacy First</h3>
+                    <p>Your data is encrypted and stored securely with full privacy protection</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Setup Instructions -->
+        <div class="card">
+            <h2>🛠️ Full Setup Instructions</h2>
+            <p>To run the complete application with backend and AI integration:</p>
+            <ol>
+                <li><strong>Install Prerequisites:</strong>
+                    <ul>
+                        <li>Java 17+: <a href="https://adoptium.net/" target="_blank">Download here</a></li>
+                        <li>Python 3.8+: <a href="https://www.python.org/downloads/" target="_blank">Download here</a></li>
+                        <li>Maven: <a href="https://maven.apache.org/download.cgi" target="_blank">Download here</a></li>
+                    </ul>
+                </li>
+                <li><strong>Run the setup script:</strong> Double-click <code>start_application.bat</code></li>
+                <li><strong>Or run manually:</strong>
+                    <ul>
+                        <li>Backend: <code>cd backend && mvn spring-boot:run</code></li>
+                        <li>AI API: <code>cd ai_model && python app.py</code></li>
+                        <li>Frontend: <code>cd frontend && python -m http.server 8000</code></li>
+                    </ul>
+                </li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        // Demo functionality
+        document.getElementById('demoFileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Simulate AI analysis
+                setTimeout(() => {
+                    const predictions = ['Normal', 'Abnormal', 'Mild Abnormality', 'Severe Abnormality'];
+                    const prediction = predictions[Math.floor(Math.random() * predictions.length)];
+                    const confidence = Math.floor(Math.random() * 20) + 75; // 75-95%
+                    
+                    document.getElementById('demoPrediction').textContent = prediction;
+                    document.getElementById('demoConfidence').textContent = confidence + '%';
+                    document.getElementById('demoResults').style.display = 'block';
+                }, 2000);
+            }
+        });
+
+        function storeOnBlockchainDemo() {
+            alert('✅ Successfully stored on blockchain!\n\nTransaction Hash: 0x' + Math.random().toString(16).substr(2, 64));
+        }
+
+        // Initialize charts
+        function initCharts() {
+            // Health Chart
+            const healthCtx = document.getElementById('healthChart');
+            new Chart(healthCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Prediction Confidence (%)',
+                        data: [85, 87, 82, 89, 91, 87],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Health Prediction Trends'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100
+                        }
+                    }
+                }
+            });
+
+            // Distribution Chart
+            const distCtx = document.getElementById('distributionChart');
+            new Chart(distCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Normal', 'Abnormal', 'Mild Abnormality'],
+                    datasets: [{
+                        data: [60, 25, 15],
+                        backgroundColor: ['#667eea', '#764ba2', '#f093fb']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Prediction Distribution'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initCharts);
+    </script>
+</body>
+</html>

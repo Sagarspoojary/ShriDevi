@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI + Blockchain Genetic Health Twin - Admin</title>
+    <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="navbar">
+            <a href="dashboard.html" class="logo">🧬 HealthTwin</a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="upload.html">Upload</a></li>
+                <li><a href="analytics.html">Analytics</a></li>
+                <li><a href="blockchain.html">Blockchain</a></li>
+                <li><a href="admin.html">Admin</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+            <div class="user-info">
+                <span id="userName">Welcome, Admin</span>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>Admin Management Panel</h2>
+            <p>Manage users, monitor system performance, and oversee blockchain operations.</p>
+        </div>
+
+        <!-- Admin Login -->
+        <div class="card" id="adminLoginCard">
+            <h3>Admin Authentication</h3>
+            <form id="adminLoginForm">
+                <div class="form-group">
+                    <label for="adminUsername">Username</label>
+                    <input type="text" id="adminUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="adminPassword">Password</label>
+                    <input type="password" id="adminPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Login as Admin</button>
+            </form>
+        </div>
+
+        <!-- Admin Dashboard -->
+        <div id="adminDashboard" style="display: none;">
+            <!-- System Statistics -->
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <h3 id="totalUsers">0</h3>
+                    <p>Total Users</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="totalUploads">0</h3>
+                    <p>Total Uploads</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="totalPredictions">0</h3>
+                    <p>Total Predictions</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="totalBlockchainRecords">0</h3>
+                    <p>Blockchain Records</p>
+                </div>
+            </div>
+
+            <!-- User Management -->
+            <div class="card">
+                <h3>User Management</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Created</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable">
+                            <tr>
+                                <td colspan="6" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Upload Management -->
+            <div class="card">
+                <h3>Upload Management</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>File Name</th>
+                                <th>Type</th>
+                                <th>Size</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="uploadsTable">
+                            <tr>
+                                <td colspan="7" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Prediction Management -->
+            <div class="card">
+                <h3>Prediction Management</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>Prediction</th>
+                                <th>Confidence</th>
+                                <th>Model</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="predictionsTable">
+                            <tr>
+                                <td colspan="7" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Blockchain Management -->
+            <div class="card">
+                <h3>Blockchain Management</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>User</th>
+                                <th>Transaction Hash</th>
+                                <th>Block Number</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="blockchainTable">
+                            <tr>
+                                <td colspan="7" style="text-align: center;">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- System Logs -->
+            <div class="card">
+                <h3>System Logs</h3>
+                <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; max-height: 300px; overflow-y: auto;">
+                    <div id="systemLogs">
+                        <p>Loading system logs...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Admin Actions -->
+            <div class="card">
+                <h3>Admin Actions</h3>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <button class="btn btn-primary" onclick="refreshAllData()">
+                        Refresh All Data
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportSystemData()">
+                        Export System Data
+                    </button>
+                    <button class="btn btn-success" onclick="runSystemMaintenance()">
+                        Run Maintenance
+                    </button>
+                    <button class="btn btn-danger" onclick="clearOldLogs()">
+                        Clear Old Logs
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts/main.js"></script>
+    <script>
+        let isAdminLoggedIn = false;
+        let adminData = {
+            users: [],
+            uploads: [],
+            predictions: [],
+            blockchainRecords: []
+        };
+
+        async function initPage() {
+            if (!currentUser) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            document.getElementById('userName').textContent = `Welcome, ${currentUser.name}`;
+            
+            // Check if user is admin (simple check for demo)
+            if (currentUser.email === 'admin@healthtwin.com') {
+                showAdminDashboard();
+            }
+        }
+
+        function showAdminDashboard() {
+            document.getElementById('adminLoginCard').style.display = 'none';
+            document.getElementById('adminDashboard').style.display = 'block';
+            loadAdminData();
+        }
+
+        // Admin login form handler
+        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            // Simple admin authentication (in production, use proper authentication)
+            if (username === 'admin' && password === 'admin123') {
+                isAdminLoggedIn = true;
+                showAdminDashboard();
+                showAlert('Admin login successful!', 'success');
+            } else {
+                showAlert('Invalid admin credentials', 'error');
+            }
+        });
+
+        async function loadAdminData() {
+            try {
+                // Load all data for admin dashboard
+                await Promise.all([
+                    loadUsers(),
+                    loadUploads(),
+                    loadPredictions(),
+                    loadBlockchainRecords(),
+                    loadSystemLogs()
+                ]);
+                
+                updateSystemStatistics();
+                
+            } catch (error) {
+                console.error('Failed to load admin data:', error);
+                showAlert('Failed to load admin data', 'error');
+            }
+        }
+
+        async function loadUsers() {
+            try {
+                // Mock user data for demo
+                adminData.users = [
+                    { id: 1, name: 'John Doe', email: 'john@example.com', createdAt: '2024-01-15', isActive: true },
+                    { id: 2, name: 'Jane Smith', email: 'jane@example.com', createdAt: '2024-01-20', isActive: true },
+                    { id: 3, name: 'Bob Johnson', email: 'bob@example.com', createdAt: '2024-02-01', isActive: false }
+                ];
+                
+                populateUsersTable(adminData.users);
+                
+            } catch (error) {
+                console.error('Failed to load users:', error);
+            }
+        }
+
+        async function loadUploads() {
+            try {
+                // Mock upload data for demo
+                adminData.uploads = [
+                    { id: 1, userId: 1, fileName: 'health_data.csv', fileType: 'text/csv', fileSize: 1024, status: 'completed' },
+                    { id: 2, userId: 2, fileName: 'xray_image.jpg', fileType: 'image/jpeg', fileSize: 2048, status: 'processing' },
+                    { id: 3, userId: 1, fileName: 'genetic_data.json', fileType: 'application/json', fileSize: 512, status: 'uploaded' }
+                ];
+                
+                populateUploadsTable(adminData.uploads);
+                
+            } catch (error) {
+                console.error('Failed to load uploads:', error);
+            }
+        }
+
+        async function loadPredictions() {
+            try {
+                // Mock prediction data for demo
+                adminData.predictions = [
+                    { id: 1, userId: 1, prediction: 'Normal', confidence: 0.85, modelVersion: '1.0', predictionDate: '2024-01-15' },
+                    { id: 2, userId: 2, prediction: 'Abnormal', confidence: 0.92, modelVersion: '1.0', predictionDate: '2024-01-20' },
+                    { id: 3, userId: 1, prediction: 'Normal', confidence: 0.78, modelVersion: '1.0', predictionDate: '2024-02-01' }
+                ];
+                
+                populatePredictionsTable(adminData.predictions);
+                
+            } catch (error) {
+                console.error('Failed to load predictions:', error);
+            }
+        }
+
+        async function loadBlockchainRecords() {
+            try {
+                // Mock blockchain data for demo
+                adminData.blockchainRecords = [
+                    { id: 1, userId: 1, txHash: '0x1234...5678', blockNumber: 12345, status: 'confirmed', timestamp: '2024-01-15' },
+                    { id: 2, userId: 2, txHash: '0xabcd...efgh', blockNumber: 12346, status: 'pending', timestamp: '2024-01-20' },
+                    { id: 3, userId: 1, txHash: '0x9876...5432', blockNumber: 12347, status: 'confirmed', timestamp: '2024-02-01' }
+                ];
+                
+                populateBlockchainTable(adminData.blockchainRecords);
+                
+            } catch (error) {
+                console.error('Failed to load blockchain records:', error);
+            }
+        }
+
+        async function loadSystemLogs() {
+            try {
+                const logsDiv = document.getElementById('systemLogs');
+                
+                // Mock system logs for demo
+                const logs = [
+                    { timestamp: '2024-02-01 10:30:00', level: 'INFO', message: 'User login successful' },
+                    { timestamp: '2024-02-01 10:25:00', level: 'INFO', message: 'File upload completed' },
+                    { timestamp: '2024-02-01 10:20:00', level: 'WARN', message: 'High memory usage detected' },
+                    { timestamp: '2024-02-01 10:15:00', level: 'INFO', message: 'AI prediction completed' },
+                    { timestamp: '2024-02-01 10:10:00', level: 'ERROR', message: 'Database connection timeout' }
+                ];
+                
+                logsDiv.innerHTML = logs.map(log => `
+                    <div style="margin-bottom: 0.5rem; padding: 0.5rem; background: white; border-radius: 4px; border-left: 3px solid ${getLogColor(log.level)};">
+                        <span style="font-weight: bold; color: ${getLogColor(log.level)};">[${log.level}]</span>
+                        <span style="margin-left: 0.5rem;">${log.timestamp}</span>
+                        <span style="margin-left: 0.5rem;">${log.message}</span>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Failed to load system logs:', error);
+            }
+        }
+
+        function getLogColor(level) {
+            switch (level) {
+                case 'ERROR': return '#dc3545';
+                case 'WARN': return '#ffc107';
+                case 'INFO': return '#28a745';
+                default: return '#6c757d';
+            }
+        }
+
+        function updateSystemStatistics() {
+            document.getElementById('totalUsers').textContent = adminData.users.length;
+            document.getElementById('totalUploads').textContent = adminData.uploads.length;
+            document.getElementById('totalPredictions').textContent = adminData.predictions.length;
+            document.getElementById('totalBlockchainRecords').textContent = adminData.blockchainRecords.length;
+        }
+
+        function populateUsersTable(users) {
+            const tableBody = document.getElementById('usersTable');
+            
+            tableBody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                    <td><span class="status-badge ${user.isActive ? 'status-confirmed' : 'status-failed'}">${user.isActive ? 'Active' : 'Inactive'}</span></td>
+                    <td>
+                        <button class="btn btn-primary" onclick="toggleUserStatus(${user.id})">
+                            ${user.isActive ? 'Deactivate' : 'Activate'}
+                        </button>
+                        <button class="btn btn-danger" onclick="deleteUser(${user.id})">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateUploadsTable(uploads) {
+            const tableBody = document.getElementById('uploadsTable');
+            
+            tableBody.innerHTML = uploads.map(upload => `
+                <tr>
+                    <td>${upload.id}</td>
+                    <td>User ${upload.userId}</td>
+                    <td>${upload.fileName}</td>
+                    <td>${upload.fileType}</td>
+                    <td>${(upload.fileSize / 1024).toFixed(1)} KB</td>
+                    <td><span class="status-badge ${getUploadStatusClass(upload.status)}">${upload.status}</span></td>
+                    <td>
+                        <button class="btn btn-primary" onclick="approveUpload(${upload.id})">
+                            Approve
+                        </button>
+                        <button class="btn btn-danger" onclick="rejectUpload(${upload.id})">
+                            Reject
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populatePredictionsTable(predictions) {
+            const tableBody = document.getElementById('predictionsTable');
+            
+            tableBody.innerHTML = predictions.map(prediction => `
+                <tr>
+                    <td>${prediction.id}</td>
+                    <td>User ${prediction.userId}</td>
+                    <td><strong>${prediction.prediction}</strong></td>
+                    <td>${Math.round(prediction.confidence * 100)}%</td>
+                    <td>${prediction.modelVersion}</td>
+                    <td>${new Date(prediction.predictionDate).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="viewPredictionDetails(${prediction.id})">
+                            View Details
+                        </button>
+                        <button class="btn btn-danger" onclick="deletePrediction(${prediction.id})">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function populateBlockchainTable(records) {
+            const tableBody = document.getElementById('blockchainTable');
+            
+            tableBody.innerHTML = records.map(record => `
+                <tr>
+                    <td>${record.id}</td>
+                    <td>User ${record.userId}</td>
+                    <td style="font-family: monospace;">${record.txHash}</td>
+                    <td>${record.blockNumber}</td>
+                    <td><span class="status-badge ${getBlockchainStatusClass(record.status)}">${record.status}</span></td>
+                    <td>${new Date(record.timestamp).toLocaleDateString()}</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="verifyBlockchainRecord(${record.id})">
+                            Verify
+                        </button>
+                        <button class="btn btn-secondary" onclick="viewBlockchainDetails(${record.id})">
+                            Details
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function getUploadStatusClass(status) {
+            switch (status) {
+                case 'completed': return 'status-confirmed';
+                case 'processing': return 'status-pending';
+                case 'uploaded': return 'status-pending';
+                case 'failed': return 'status-failed';
+                default: return 'status-pending';
+            }
+        }
+
+        function getBlockchainStatusClass(status) {
+            switch (status) {
+                case 'confirmed': return 'status-confirmed';
+                case 'pending': return 'status-pending';
+                case 'failed': return 'status-failed';
+                default: return 'status-pending';
+            }
+        }
+
+        // Admin action functions
+        function toggleUserStatus(userId) {
+            const user = adminData.users.find(u => u.id === userId);
+            if (user) {
+                user.isActive = !user.isActive;
+                populateUsersTable(adminData.users);
+                showAlert(`User ${user.isActive ? 'activated' : 'deactivated'}`, 'success');
+            }
+        }
+
+        function deleteUser(userId) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                adminData.users = adminData.users.filter(u => u.id !== userId);
+                populateUsersTable(adminData.users);
+                updateSystemStatistics();
+                showAlert('User deleted', 'success');
+            }
+        }
+
+        function approveUpload(uploadId) {
+            const upload = adminData.uploads.find(u => u.id === uploadId);
+            if (upload) {
+                upload.status = 'completed';
+                populateUploadsTable(adminData.uploads);
+                showAlert('Upload approved', 'success');
+            }
+        }
+
+        function rejectUpload(uploadId) {
+            if (confirm('Are you sure you want to reject this upload?')) {
+                adminData.uploads = adminData.uploads.filter(u => u.id !== uploadId);
+                populateUploadsTable(adminData.uploads);
+                updateSystemStatistics();
+                showAlert('Upload rejected', 'success');
+            }
+        }
+
+        function viewPredictionDetails(predictionId) {
+            const prediction = adminData.predictions.find(p => p.id === predictionId);
+            if (prediction) {
+                alert(`Prediction Details:\nID: ${prediction.id}\nPrediction: ${prediction.prediction}\nConfidence: ${Math.round(prediction.confidence * 100)}%\nModel: ${prediction.modelVersion}\nDate: ${new Date(prediction.predictionDate).toLocaleDateString()}`);
+            }
+        }
+
+        function deletePrediction(predictionId) {
+            if (confirm('Are you sure you want to delete this prediction?')) {
+                adminData.predictions = adminData.predictions.filter(p => p.id !== predictionId);
+                populatePredictionsTable(adminData.predictions);
+                updateSystemStatistics();
+                showAlert('Prediction deleted', 'success');
+            }
+        }
+
+        function verifyBlockchainRecord(recordId) {
+            const record = adminData.blockchainRecords.find(r => r.id === recordId);
+            if (record) {
+                record.status = 'confirmed';
+                populateBlockchainTable(adminData.blockchainRecords);
+                showAlert('Blockchain record verified', 'success');
+            }
+        }
+
+        function viewBlockchainDetails(recordId) {
+            const record = adminData.blockchainRecords.find(r => r.id === recordId);
+            if (record) {
+                alert(`Blockchain Record Details:\nID: ${record.id}\nTransaction Hash: ${record.txHash}\nBlock Number: ${record.blockNumber}\nStatus: ${record.status}\nDate: ${new Date(record.timestamp).toLocaleDateString()}`);
+            }
+        }
+
+        async function refreshAllData() {
+            showAlert('Refreshing all data...', 'info');
+            await loadAdminData();
+            showAlert('All data refreshed!', 'success');
+        }
+
+        function exportSystemData() {
+            const systemData = {
+                users: adminData.users,
+                uploads: adminData.uploads,
+                predictions: adminData.predictions,
+                blockchainRecords: adminData.blockchainRecords,
+                exportDate: new Date().toISOString()
+            };
+            
+            const dataStr = JSON.stringify(systemData, null, 2);
+            const dataBlob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'system_data_export.json';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            
+            showAlert('System data exported!', 'success');
+        }
+
+        function runSystemMaintenance() {
+            showAlert('Running system maintenance...', 'info');
+            setTimeout(() => {
+                showAlert('System maintenance completed!', 'success');
+            }, 2000);
+        }
+
+        function clearOldLogs() {
+            if (confirm('Are you sure you want to clear old logs?')) {
+                document.getElementById('systemLogs').innerHTML = '<p>Logs cleared</p>';
+                showAlert('Old logs cleared!', 'success');
+            }
+        }
+    </script>
+</body>
+</html>
